@@ -25,6 +25,8 @@ Antes de iniciar, confirme que as portas 3000, 8000, 8080 e 9090 estão livres.
 No macOS, por exemplo: `lsof -nP -iTCP -sTCP:LISTEN`. Se estiverem ocupadas,
 resolva o conflito antes de continuar; não pare processos desconhecidos.
 
+Com Colima, inicie-o antes com `colima start`.
+
 Dentro da pasta deste projeto:
 
 ```bash
@@ -39,7 +41,8 @@ curl http://localhost:8000/metrics
 | Demo app | http://localhost:8080 |
 | Prometheus targets | http://localhost:9090/targets |
 | Alertas | http://localhost:9090/alerts |
-| Dashboard | http://localhost:3000/d/healthcheck-overview |
+| Dashboard básico | http://localhost:3000/d/healthcheck-overview |
+| Dashboard de SLO | http://localhost:3000/d/healthcheck-slo |
 
 Grafana: usuário **admin**, senha **admin**, exclusivamente para este laboratório
 local. As portas são publicadas em `127.0.0.1`. Se o Grafana solicitar troca de senha,
@@ -85,6 +88,14 @@ Disponibilidade observada nas últimas 24 horas:
 a duração exata de uma indisponibilidade. `increase` considera resets dos contadores.
 Sem checagens suficientes, o painel mostra ausência de dados. Em uma instalação
 nova, a janela contém apenas o histórico já coletado, não 24 horas completas.
+
+## Dashboard de SLO
+
+Mostra disponibilidade, error budget, burn rate, latência e um resumo por alvo, com
+filtros de alvo e SLO. Conceitos, consultas e limites estão em
+[docs/DASHBOARD_SLO.md](docs/DASHBOARD_SLO.md).
+
+![Dashboard de SLO durante uma falha](docs/slo-falha.png)
 
 ## Simular falha e recuperação
 

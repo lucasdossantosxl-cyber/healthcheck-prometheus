@@ -53,6 +53,15 @@ def grafana_ready():
     return len(dashboard['dashboard']['panels']) == 4 and datasource['status'] == 'OK'
 
 
+def slo_dashboard_ready():
+    dashboard = get('http://127.0.0.1:3000/api/dashboards/uid/healthcheck-slo', True)['dashboard']
+    expressions = [target['expr'] for panel in dashboard['panels'] for target in panel.get('targets', [])]
+    # Mesmas consultas dos painéis, com valores no lugar das variáveis do Grafana.
+    for name, value in (('$__rate_interval', '1m'), ('$__range', '1h'), ('$target', '.+'), ('$slo', '99')):
+        expressions = [expression.replace(name, value) for expression in expressions]
+    return bool(expressions) and all(query(expression) for expression in expressions)
+
+
 def alerts_named(name, state=None):
     alerts = get('http://127.0.0.1:9090/api/v1/alerts')['data']['alerts']
     return [alert for alert in alerts
@@ -89,6 +98,7 @@ def main():
         wait_for('disponibilidade com amostras suficientes', lambda: query(
             'sum by(target)(increase(healthcheck_checks_total[24h])) > 0'), args.timeout)
         wait_for('dashboard provisionado e datasource conectado', grafana_ready, args.timeout)
+        wait_for('dashboard de SLO com dados em todas as consultas', slo_dashboard_ready, args.timeout)
     elif args.phase == 'failure':
         wait_for('demo-app indisponível', lambda: query('healthcheck_up{target="demo-app"} == 0'), args.timeout)
         wait_for('TargetDown em firing', lambda: alerts_named('TargetDown', 'firing'), args.timeout)
